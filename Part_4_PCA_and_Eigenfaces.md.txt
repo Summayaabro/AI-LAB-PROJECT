@@ -1,0 +1,238 @@
+# Practical 4: Principal Component Analysis (PCA) and Eigenfaces
+
+## 1. Aim
+To implement Principal Component Analysis (PCA) using Python, OpenCV, and NumPy to analyze facial images, calculate the mean face, generate eigenfaces, and understand explained variance.
+
+## 2. Software and Libraries Used
+- Python
+- OpenCV
+- NumPy
+- Visual Studio Code / any Python code editor
+- Webcam-collected face dataset
+
+## 3. Introduction to PCA
+
+PCA stands for **Principal Component Analysis**.
+
+It is a dimensionality reduction technique used to reduce the number of features in a dataset while preserving as much important variation as possible.
+
+In face recognition, each image contains thousands of pixel values. PCA helps represent these images using a smaller number of important components.
+
+For example:
+- Image size: 200 × 200 pixels
+- Total pixel values: 40,000
+- PCA components selected: 10
+
+## 4. What Are Eigenfaces?
+
+Eigenfaces are mathematical representations of the major patterns of variation among facial images.
+
+They are generated using PCA and help represent facial characteristics in a lower-dimensional space.
+
+## 5. Practical Implementation
+
+### Step 1: Import Libraries
+
+```python
+import cv2
+import numpy as np
+import os
+```
+
+**Explanation:**
+- `cv2`: Used for image processing and PCA.
+- `numpy`: Used for numerical calculations.
+- `os`: Used to access image files and folders.
+
+### Step 2: Load Face Images
+
+We load the processed face images from the dataset folder.
+
+```python
+dataset_path = "dataset/processed/ella"
+
+faces = []
+
+for filename in os.listdir(dataset_path):
+    image_path = os.path.join(dataset_path, filename)
+
+    image = cv2.imread(
+        image_path,
+        cv2.IMREAD_GRAYSCALE
+    )
+
+    if image is None:
+        continue
+
+    image = cv2.resize(image, (200, 200))
+    faces.append(image)
+
+print("Total images loaded:", len(faces))
+```
+
+**Explanation:**
+- Reads images from the dataset.
+- Converts images into grayscale.
+- Resizes each image to 200 × 200 pixels.
+- Stores the images in a list.
+
+### Step 3: Convert Images into Numerical Vectors
+
+```python
+face_vectors = []
+
+for image in faces:
+    vector = image.flatten()
+    face_vectors.append(vector)
+
+data = np.array(face_vectors, dtype=np.float32)
+
+print("Data shape:", data.shape)
+```
+
+**Explanation:**
+
+The `flatten()` function converts a two-dimensional image into a one-dimensional vector.
+
+Each image contains 40,000 pixel values.
+
+Our dataset contains 19 images, so the expected shape is:
+
+`(19, 40000)`
+
+### Step 4: Perform PCA
+
+```python
+mean, eigenvectors, eigenvalues = cv2.PCACompute2(
+    data,
+    mean=None,
+    maxComponents=10
+)
+```
+
+**Explanation:**
+- `mean`: Calculates the average face.
+- `eigenvectors`: Contains the principal components.
+- `eigenvalues`: Represents the amount of variation captured by each component.
+- `maxComponents=10`: Selects 10 principal components.
+
+### Step 5: Visualize the Mean Face
+
+```python
+mean_face = mean.reshape(200, 200)
+
+mean_face = cv2.normalize(
+    mean_face, None, 0, 255, cv2.NORM_MINMAX
+)
+
+mean_face = mean_face.astype(np.uint8)
+```
+
+**Explanation:**
+
+The mean face represents the average pixel values across all the images in the dataset.
+
+Normalization improves the image contrast for visualization.
+
+### Step 6: Generate the First Eigenface
+
+```python
+eigenface = eigenvectors[0].reshape(200, 200)
+
+eigenface = cv2.normalize(
+    eigenface, None, 0, 255, cv2.NORM_MINMAX
+)
+
+eigenface = eigenface.astype(np.uint8)
+```
+
+**Explanation:**
+
+This extracts the first principal component and reshapes it into a 200 × 200 image.
+
+The resulting image represents a major pattern of variation in the dataset.
+
+### Step 7: Calculate Explained Variance
+
+```python
+total_variance = np.sum(eigenvalues)
+
+explained_variance = (
+    eigenvalues / total_variance
+) * 100
+
+print("\nExplained Variance:")
+
+for i, variance in enumerate(explained_variance):
+    print(f"Eigenface {i + 1}: {variance[0]:.2f}%")
+```
+
+**Explanation:**
+
+Explained variance tells us how much of the total variation in the dataset is captured by each principal component.
+
+A higher percentage means that the component captures more variation.
+
+### Step 8: Display the Results
+
+```python
+cv2.imshow("Mean Face", mean_face)
+cv2.imshow("First Eigenface", eigenface)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+```
+
+**Explanation:**
+- `imshow()` displays the images.
+- `waitKey(0)` waits until a key is pressed.
+- `destroyAllWindows()` closes the image windows.
+
+## 6. Actual Output
+
+Number of images loaded: **19**
+
+Data shape: `(19, 40000)`
+
+Mean face shape: `(1, 40000)`
+
+Eigenvectors shape: `(10, 40000)`
+
+Eigenvalues shape: `(10, 1)`
+
+### Explained Variance Results
+
+| Eigenface | Percentage |
+|---|---:|
+| 1 | 56.42% |
+| 2 | 12.90% |
+| 3 | 8.95% |
+| 4 | 6.93% |
+| 5 | 5.20% |
+| 6 | 3.81% |
+| 7 | 2.26% |
+| 8 | 1.68% |
+| 9 | 1.09% |
+| 10 | 0.75% |
+
+The first two principal components together capture 69.32% of the variation.
+
+All 10 selected components capture approximately 100% of the variation represented by these 10 components.
+
+## 7. Applications of PCA in Face Recognition
+
+1. Dimensionality reduction.
+2. Facial feature representation.
+3. Eigenface generation.
+4. Reducing computational complexity.
+5. Supporting traditional face-recognition algorithms.
+
+## 8. Conclusion
+
+In this practical, Principal Component Analysis was successfully implemented using Python, OpenCV, and NumPy.
+
+A dataset containing 19 processed facial images was used. The images were converted into numerical vectors, and PCA was applied to calculate the mean face, eigenvectors, and eigenvalues.
+
+The first eigenface was visualized, and explained variance was calculated for 10 principal components.
+
+This practical helped demonstrate how PCA extracts important patterns from facial images and supports traditional face-recognition systems.
